@@ -6,7 +6,7 @@
 
 <div class="container mt-4">
     <h2>@ViewData["Title"]</h2>
-    <p class="text-muted">Detaljerad information om den valda låten.</p>
+    <p class="text-muted">Detaljer om @Model.Name</p>
 
     @if (Model != null)
     {
@@ -33,13 +33,15 @@
                         </span>
                     </li>
                 </ul>
-
-                <div class="d-flex justify-content-between align-items-center mt-3">
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
-                        ← Tillbaka till låtlistan
-                    </a>
-                </div>
             </div>
+        </div>
+
+        <!-- 1. KNAPP SOM FÄLLER UT / NER FORMULÄRET -->
+        <button class="btn btn-outline-primary btn-sm mt-4 mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#editForm" aria-expanded="false">
+            Redigera låten
+        </button>
+        <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Tillbaka till låtlistan</a>
         </div>
     }
     else
