@@ -48,7 +48,7 @@ namespace PlaylistApp.Controllers
             return View(songs);
         }
 
-        // 2. DETALJSIDA / DETAILS (Vy 2)
+        // 2.1 DETALJSIDA / DETAILS (Vy 2)
         public IActionResult Details(int id)
         {
             var songs = GetSongsFromSession();
@@ -60,6 +60,32 @@ namespace PlaylistApp.Controllers
             }
 
             return View(song);
+        }
+
+        // 2.2 DETALJSIDA / DETAILS - SPARA ÄNDRINGAR (HTTP POST)
+        [HttpPost]
+        public IActionResult Details(Song updatedSong)
+        {
+            if (ModelState.IsValid)
+            {
+                var songs = GetSongsFromSession();
+                var existingSong = songs.FirstOrDefault(s => s.Id == updatedSong.Id);
+
+                if (existingSong != null)
+                {
+                    // Uppdatera egenskaperna i sessionen
+                    existingSong.Name = updatedSong.Name;
+                    existingSong.ArtistName = updatedSong.ArtistName;
+                    existingSong.AlbumName = updatedSong.AlbumName;
+                    existingSong.Length = updatedSong.Length;
+
+                    SaveSongsToSession(songs); // Sparar den uppdaterade listan
+                }
+
+                return RedirectToAction("Index");
+            }
+
+            return View(updatedSong);
         }
 
         // 3. FORMULÄRSIDA / CREATE (Vy 3)
