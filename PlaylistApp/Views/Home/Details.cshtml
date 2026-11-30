@@ -36,10 +36,50 @@
             </div>
         </div>
 
-        <!-- 1. KNAPP SOM FÄLLER UT / NER FORMULÄRET -->
+        <!-- KNAPP SOM FÄLLER UT / NER FORMULÄRET -->
         <button class="btn btn-outline-primary btn-sm mt-4 mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#editForm" aria-expanded="false">
             Redigera låten
         </button>
+
+        <!-- FORMULÄRET (FÄLLS NED) -->
+        <div class="collapse" id="editForm">
+            <div class="card col-md-4 shadow-sm p-3 mb-3">
+                <h5 class="card-title mb-3">Redigera @Model.Name</h5>
+
+                <form asp-action="Details" method="post">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="mb-2">
+                        <label asp-for="Name" class="form-label small fw-bold">Låtnamn</label>
+                        <input asp-for="Name" class="form-control form-control-sm" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-2">
+                        <label asp-for="ArtistName" class="form-label small fw-bold">Artist</label>
+                        <input asp-for="ArtistName" class="form-control form-control-sm" />
+                        <span asp-validation-for="ArtistName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-2">
+                        <label asp-for="AlbumName" class="form-label small fw-bold">Album</label>
+                        <input asp-for="AlbumName" class="form-control form-control-sm" />
+                        <span asp-validation-for="AlbumName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Length" class="form-label small fw-bold">Längd (sekunder)</label>
+                        <input asp-for="Length" class="form-control form-control-sm" />
+                        <span asp-validation-for="Length" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-primary btn-sm">Spara ändringar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <div class="d-flex justify-content-between">
                 <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Tillbaka till låtlistan</a>
         </div>
