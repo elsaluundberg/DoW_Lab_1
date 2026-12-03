@@ -9,6 +9,8 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+builder.Services.AddScoped<PlaylistApp.DAL.SongDAL>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -22,7 +24,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// 2. Aktivera Session (viktigt: måste ligga FÖRE MapControllerRoute!)
+// 2. Aktivera Session 
 app.UseSession();
 
 app.UseAuthorization();
