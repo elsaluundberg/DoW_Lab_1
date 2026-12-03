@@ -42,17 +42,46 @@ namespace PlaylistApp.DAL
 
             return songs;
         }
-       // 2. Hämta EN låt via ID (för Details-vyn)
+       // Hämta en låt via ID (för Details-vyn)
         public Song GetSongById(int id)
         {
-            // Fylls i härnäst
-            return Song;
+            // Skapa ett Song-objekt med värdet null (ifall ingen låt hittas)
+            Song? song = null;
+
+            using (var conn = new NpgsqlConnection(ConnectionString))
+            {
+                conn.Open();
+
+                // SQL-fråga som filtrerar på specifikt ID
+                using (var cmd = new NpgsqlCommand("SELECT id, name, artist_name, album_name, length FROM songs WHERE id = { id }", conn))
+                {
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        // Läs in låtens data om det finns en matchande rad i databasen
+                        if (reader.Read())
+                        {
+                            song = new Song
+                            {
+                                Id = reader.GetInt32(0),
+                                Name = reader.GetString(1),
+                                ArtistName = reader.GetString(2),
+                                AlbumName = reader.GetString(3),
+                                Length = reader.GetInt32(4)
+                            };
+                        }
+                    }
+                }
+            }
+
+            // Returnera Song-objektet om det hittades, annars null
+            return song;
         }
 
-        // 3. Lägg till låt (för Create)
+        // Lägg till låt (för Create)
         public void AddSong(Song song)
         {
-            // Fylls i framöver
+
+
         }
 
         // 4. Uppdatera låt (för Update/Edit)
