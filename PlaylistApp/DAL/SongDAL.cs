@@ -15,18 +15,56 @@ namespace PlaylistApp.DAL
         // --- METODERNA ---
 
         // Hämta alla låtar (för Index-vyn)
-        public List<Song> GetAllSongs() {}
+        public List<Song> GetAllSongs()
+        {
+            var songs = new List<Song>();
 
-        // Hämta EN låt via ID (för Details-vyn!)
-        public  Task<Song?> GetSongById(int id) {}
+            using (var conn = new NpgsqlConnection(ConnectionString))
+            {
+                conn.Open();
 
-        // Lägg till låt (för Create)
-        public Task AddSong(Song song) {}
+                using (var cmd = new NpgsqlCommand("SELECT id, name, artist_name, album_name, length FROM songs ORDER BY artist_name ASC, name ASC", conn))
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        songs.Add(new Song
+                        {
+                            Id = reader.GetInt32(0),
+                            Name = reader.GetString(1),
+                            ArtistName = reader.GetString(2),
+                            AlbumName = reader.GetString(3),
+                            Length = reader.GetInt32(4)
+                        });
+                    }
+                }
+            }
 
-        // Uppdatera låt (för uppdatering i Details)
-        public Task UpdateSong(Song song) {}
+            return songs;
+        }
+       // 2. Hämta EN låt via ID (för Details-vyn)
+        public Song GetSongById(int id)
+        {
+            // Fylls i härnäst
+            return Song;
+        }
 
-        // Ta bort låt (för Delete i details)
-        public Task DeleteSong(int id) {}
+        // 3. Lägg till låt (för Create)
+        public void AddSong(Song song)
+        {
+            // Fylls i framöver
+        }
+
+        // 4. Uppdatera låt (för Update/Edit)
+        public void UpdateSong(Song song)
+        {
+            // Fylls i framöver
+        }
+
+        // 5. Ta bort låt (för Delete)
+        public void DeleteSong(int id)
+        {
+            // Fylls i framöver
+        }
     }
 }
