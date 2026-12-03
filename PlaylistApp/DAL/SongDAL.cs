@@ -23,22 +23,26 @@ namespace PlaylistApp.DAL
             {
                 conn.Open();
 
-                using (var cmd = new NpgsqlCommand("SELECT id, name, artist_name, album_name, length FROM songs ORDER BY artist_name ASC, name ASC", conn))
-                using (var reader = cmd.ExecuteReader())
+                String sql = "SELECT id, name, artist_name, album_name, length FROM songs ORDER BY artist_name ASC, name ASC";
+
+                using (var cmd = new NpgsqlCommand(sql, conn))
                 {
-                    while (reader.Read())
+                    using (var reader = cmd.ExecuteReader())
                     {
-                        songs.Add(new Song
+                        while (reader.Read())
                         {
-                            Id = reader.GetInt32(0),
-                            Name = reader.GetString(1),
-                            ArtistName = reader.GetString(2),
-                            AlbumName = reader.GetString(3),
-                            Length = reader.GetInt32(4)
-                        });
+                            songs.Add(new Song
+                            {
+                                Id = reader.GetInt32(0),
+                                Name = reader.GetString(1),
+                                ArtistName = reader.GetString(2),
+                                AlbumName = reader.GetString(3),
+                                Length = reader.GetInt32(4)
+                            });
+                        }
                     }
-                }
-            }
+                }            
+            }   
 
             return songs;
         }
@@ -53,8 +57,11 @@ namespace PlaylistApp.DAL
                 conn.Open();
 
                 // SQL-fråga som filtrerar på specifikt ID
-                using (var cmd = new NpgsqlCommand("SELECT id, name, artist_name, album_name, length FROM songs WHERE id = { id }", conn))
+                String sql = "SELECT id, name, artist_name, album_name, length FROM songs WHERE id = @id";
+                using (var cmd = new NpgsqlCommand(sql, conn))
                 {
+                    cmd.Parameters.AddWithValue("@id", id);
+
                     using (var reader = cmd.ExecuteReader())
                     {
                         // Läs in låtens data om det finns en matchande rad i databasen
@@ -80,20 +87,76 @@ namespace PlaylistApp.DAL
         // Lägg till låt (för Create)
         public void AddSong(Song song)
         {
+            using (var conn = new NpgsqlConnection(ConnectionString))
+            {
+                conn.Open();
 
+                // SQL-fråga
+                string sql = @"INSERT INTO songs (name, artist_name, album_name, length) 
+                            VALUES (@name, @artistName, @albumName, @length)";
+
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                {
+                    // Packa upp song-objektets egenskaper till parametrarna
+                    cmd.Parameters.AddWithValue("@name", song.Name);
+                    cmd.Parameters.AddWithValue("@artistName", song.ArtistName);
+                    cmd.Parameters.AddWithValue("@albumName", song.AlbumName);
+                    cmd.Parameters.AddWithValue("@length", song.Length);
+
+                    //Kör kommandot i databasen
+                    cmd.ExecuteNonQuery();
+                }
+            }
 
         }
 
-        // 4. Uppdatera låt (för Update/Edit)
+        // Uppdatera låt (för Update/Edit)
         public void UpdateSong(Song song)
         {
-            // Fylls i framöver
+            using (var conn = new NpgsqlConnection(ConnectionString))
+            {
+                conn.Open();
+
+                // SQL-fråga
+                string sql = @"UPDATE songs 
+                            SET name = @name, artist_name = @artistName, album_name = @albumName, length = @length 
+                            WHERE id = @id";
+
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                {
+                    // Packa upp song-objektets egenskaper till parametrarna
+                    cmd.Parameters.AddWithValue("@name", song.Name);
+                    cmd.Parameters.AddWithValue("@artistName", song.ArtistName);
+                    cmd.Parameters.AddWithValue("@albumName", song.AlbumName);
+                    cmd.Parameters.AddWithValue("@length", song.Length);
+                    cmd.Parameters.AddWithValue("@id", song.Id);
+
+                    //Kör kommandot i databasen
+                    cmd.ExecuteNonQuery();
+                }
+            }
         }
 
-        // 5. Ta bort låt (för Delete)
+        // Ta bort låt (för Delete)
         public void DeleteSong(int id)
         {
-            // Fylls i framöver
-        }
-    }
+
+            using (var conn = new NpgsqlConnection(ConnectionString))
+            {
+                conn.Open();
+
+                // SQL-fråga med platshållare (@id)
+                string sql = "DELETE FROM songs WHERE id = @id";
+
+                using (var cmd = new NpgsqlCommand(sql, conn))
+                {
+                    // 2. Koppla in id-parametern säkert
+                    cmd.Parameters.AddWithValue("@id", id);
+
+                    // 3. Kör kommandot i databasen för att ta bort raden
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }    
+    }            
 }
