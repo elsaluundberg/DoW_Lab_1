@@ -1,46 +1,22 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using PlaylistApp.DAL;
 using PlaylistApp.Models;
 
 namespace PlaylistApp.Controllers
 {
     public class HomeController : Controller
     {
-        private const string SessionKey = "UserSongList";
+        private readonly SongDAL _songDAL;
 
-        // Hjälpmetod för att hämta låtarna från Session (eller skapa startdata om det är första besöket)
-        private List<Song> GetSongsFromSession()
+        public HomeController(SongDAL songDAL)
         {
-            var json = HttpContext.Session.GetString(SessionKey);
-
-            if (string.IsNullOrEmpty(json))
-            {
-                // Startlåtar 
-                var initialSongs = new List<Song>
-                {
-                    new Song { Id = 1, Name = "Levitating", Length = 203, ArtistName = "Dua Lipa", AlbumName = "Future Nostalgia" },
-                    new Song { Id = 2, Name = "Don't Start Now", Length = 183, ArtistName = "Dua Lipa", AlbumName = "Future Nostalgia" },
-                    new Song { Id = 3, Name = "Save Your Tears", Length = 215, ArtistName = "The Weeknd", AlbumName = "After Hours" }
-                };
-
-                SaveSongsToSession(initialSongs);
-                return initialSongs;
-            }
-
-            return JsonSerializer.Deserialize<List<Song>>(json) ?? new List<Song>();
-        }
-
-        // Hjälpmetod för att spara låtlistan till Session
-        private void SaveSongsToSession(List<Song> songs)
-        {
-            var json = JsonSerializer.Serialize(songs);
-            HttpContext.Session.SetString(SessionKey, json);
+            _songDAL = songDAL;
         }
 
         // 1. STARTSIDA / INDEX (Vy 1)
         public IActionResult Index()
         {
-            var songs = GetSongsFromSession();
+            var songs = _songDAL.GetAllSongs();
 
             ViewBag.Message = "Välkommen till din musikapplikation!";
             ViewData["TotalSongsCount"] = songs.Count;
@@ -51,8 +27,7 @@ namespace PlaylistApp.Controllers
         // 2.1 DETALJSIDA / DETAILS (Vy 2)
         public IActionResult Details(int id)
         {
-            var songs = GetSongsFromSession();
-            var song = songs.FirstOrDefault(s => s.Id == id);
+            var song = _songDAL.GetSongById(id);
 
             if (song == null)
             {
@@ -68,20 +43,7 @@ namespace PlaylistApp.Controllers
         {
             if (ModelState.IsValid)
             {
-                var songs = GetSongsFromSession();
-                var existingSong = songs.FirstOrDefault(s => s.Id == updatedSong.Id);
-
-                if (existingSong != null)
-                {
-                    // Uppdatera egenskaperna i sessionen
-                    existingSong.Name = updatedSong.Name;
-                    existingSong.ArtistName = updatedSong.ArtistName;
-                    existingSong.AlbumName = updatedSong.AlbumName;
-                    existingSong.Length = updatedSong.Length;
-
-                    SaveSongsToSession(songs); // Sparar den uppdaterade listan
-                }
-
+                _songDAL.UpdateSong(updatedSong);
                 return RedirectToAction("Index");
             }
 
@@ -101,21 +63,19 @@ namespace PlaylistApp.Controllers
         {
             if (ModelState.IsValid)
             {
-                var songs = GetSongsFromSession();
-
-                // Generera automatiskt ett nytt unikt ID
-                newSong.Id = songs.Any() ? songs.Max(s => s.Id) + 1 : 1;
-
-                // Lägg till den nya låten i listan
-                songs.Add(newSong);
-
-                // Spara den uppdaterade listan tillbaka i Sessionen
-                SaveSongsToSession(songs);
-
+                _songDAL.AddSong(newSong);
                 return RedirectToAction("Index");
             }
 
             return View(newSong);
+        }
+
+        // 4. TA BORT LÅT / DELETE (POST) - Radera en låt från databasen
+        [HttpPost]
+        public IActionResult Delete(int id)
+        {
+            _songDAL.DeleteSong(id);
+            return RedirectToAction("Index");
         }
     }
 }
