@@ -9,7 +9,7 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-builder.Services.AddScoped<PlaylistApp.DAL.SongDAL>();
+builder.Services.AddScoped<PlaylistApp.DAL.PlaylistDAL>();
 
 var app = builder.Build();
 
