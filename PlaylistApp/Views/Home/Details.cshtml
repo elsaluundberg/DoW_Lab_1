@@ -6,10 +6,10 @@
 
 <div class="container mt-4">
     <h2>@ViewData["Title"]</h2>
-    <p class="text-muted">Detaljer om @Model.Name</p>
 
     @if (Model != null)
     {
+        <p class="text-muted">Detaljer om @Model.Name</p>
         <div class="card col-md-6 shadow-sm mt-4">
             <div class="card-header bg-dark text-white">
                 <h4 class="mb-0">🎵 @Model.Name</h4>
@@ -56,9 +56,12 @@
                     </div>
 
                     <div class="mb-2">
-                        <label asp-for="ArtistName" class="form-label small fw-bold">Artist</label>
-                        <input asp-for="ArtistName" class="form-control form-control-sm" />
-                        <span asp-validation-for="ArtistName" class="text-danger small"></span>
+                        <label asp-for="ArtistId" class="form-label">Artist</label>
+                        <div class="mb-3">
+                            <label class="form-label">Eller skriv in en ny artist</label>
+                            <input type="text" name="newArtist" maxlength="100" class="form-control" placeholder="T.ex. Dua Lipa" />
+                        </div>
+                        <span asp-validation-for="ArtistId" class="text-danger"></span>
                     </div>
 
                     <div class="mb-2">
